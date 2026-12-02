@@ -8,8 +8,8 @@
   --sun: #ffe066;
   --pink: #ff6b8b;
   --done: #e0457a;
-  /* モンスターの基本サイズ（画面の小さい方に合わせる。最小56px） */
-  --m: clamp(56px, 18vmin, 120px);
+  /* モンスターの基本サイズ（画面の小さい方に合わせる。最小48px） */
+  --m: clamp(48px, 14vmin, 96px);
 }
 
 * {
@@ -31,6 +31,8 @@ body {
     radial-gradient(circle, rgba(255, 255, 255, 0.9) 2px, transparent 2.5px) 0 0 / 28px 28px,
     linear-gradient(160deg, var(--cream) 0%, var(--sky) 100%);
   background-attachment: fixed;
+  /* ダブルタップの拡大を止める（ボタン以外の場所でも） */
+  touch-action: manipulation;
   /* タップ時の選択・長押しメニュー・ハイライトを出さない */
   -webkit-user-select: none;
   user-select: none;
@@ -61,6 +63,8 @@ body {
 #screen-play {
   justify-content: flex-start;
   padding: 12px;
+  /* プレイ中は画面全体でブラウザの拡大・スクロールを受け付けない */
+  touch-action: none;
 }
 
 /* スタート・結果のタイトル */
@@ -245,7 +249,7 @@ body {
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.35);
   overflow: hidden;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 /* モンスター：位置は%で指定し、中心を合わせる */
@@ -261,7 +265,7 @@ body {
   font-size: calc(var(--s) * 0.75);
   line-height: 1;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   filter: drop-shadow(0 6px 6px rgba(38, 50, 63, 0.2));
   animation: idle 2s ease-in-out infinite;
 }

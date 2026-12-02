@@ -28,6 +28,7 @@
         radial-gradient(circle, rgba(255, 255, 255, 0.6) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
         linear-gradient(160deg, var(--cream) 0%, var(--sky) 100%);
       background-attachment: fixed;
+      touch-action: manipulation; /* ダブルタップの拡大を止める */
     }
 
     .wrap {
@@ -59,7 +60,7 @@
       margin: 0 0 28px;
       padding-bottom: 26px;
       font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
-      font-size: clamp(40px, 8vw, 72px);
+      font-size: clamp(28px, 6.5vw, 56px);
       font-weight: 900;
       line-height: 1.2;
       letter-spacing: 0.01em;

@@ -316,6 +316,11 @@ function endGame(quitEarly = false) {
  * イベント
  * ------------------------------------------------------------------ */
 
+// iPhone Safari のピンチ操作による拡大を止める（ゲーム中の誤操作対策）
+['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => {
+  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+});
+
 // スマホでもPCでも、タップ（クリック）で反応するように pointerdown を使う
 els.field.addEventListener('pointerdown', onFieldPointerDown);
 els.quit.addEventListener('pointerdown', (e) => {
