@@ -173,11 +173,11 @@
       box-shadow: 0 2px 0 var(--orange-dark);
     }
 
-    /* スマホ：画像を左、文字を右に並べて、カードを小さく */
-    @media (max-width: 600px) {
+    /* カードは全画面幅で横長（画像を左、文字を右） */
+    @media all {
       .grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 12px;
       }
 
       .game {
@@ -221,11 +221,12 @@
       .game p {
         width: 100%;
         margin-bottom: 0;
-        font-size: 11px;
-        line-height: 1.4;
-        white-space: nowrap;
+        font-size: 12px;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .play {
