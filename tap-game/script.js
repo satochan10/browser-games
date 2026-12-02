@@ -316,10 +316,22 @@ function endGame(quitEarly = false) {
  * イベント
  * ------------------------------------------------------------------ */
 
-// iPhone Safari のピンチ操作による拡大を止める（ゲーム中の誤操作対策）
+// iPhone Safari のピンチ操作による拡大を止める
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => {
   document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
 });
+
+// 連続タップによる拡大を止める（タップが終わった時点で既定の動きを止める）
+// リンクやボタンは止めない（押せなくなるため）
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  const isControl = e.target.closest && e.target.closest('a, button');
+  const quickRepeat = now - lastTouchEnd < 350;
+  const inPlay = game.screen === 'play';
+  lastTouchEnd = now;
+  if (!isControl && (quickRepeat || inPlay)) e.preventDefault();
+}, { passive: false });
 
 // スマホでもPCでも、タップ（クリック）で反応するように pointerdown を使う
 els.field.addEventListener('pointerdown', onFieldPointerDown);

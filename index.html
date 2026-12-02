@@ -218,5 +218,19 @@
 
     <footer>© ゆるくAI実験</footer>
   </main>
+
+  <script>
+    // 連続タップによる拡大を止める（リンクは止めない）
+    (function () {
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        const isLink = e.target.closest && e.target.closest('a');
+        const quickRepeat = now - lastTouchEnd < 350;
+        lastTouchEnd = now;
+        if (!isLink && quickRepeat) e.preventDefault();
+      }, { passive: false });
+    })();
+  </script>
 </body>
 </html>
