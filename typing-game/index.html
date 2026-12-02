@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>タイピング「日常の言葉」</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section id="screen-start" class="screen active">
+      <p class="eyebrow">TYPING GAME</p>
+      <h1 class="title">日常の言葉</h1>
+      <p class="subtitle">ローマ字タイピング</p>
+      <button id="start-btn" class="btn primary" type="button">スタート</button>
+      <p class="hint">クリックまたは Enter でスタート（半角英数字で入力）</p>
+      <a class="home-link" href="../index.html">TOPに戻る</a>
+    </section>
+
+    <section id="screen-play" class="screen">
+      <div class="hud">
+        <div class="stat">
+          <span class="label">残り時間</span>
+          <span id="time" class="value">60</span><span class="unit">秒</span>
+        </div>
+        <div class="stat">
+          <span class="label">正しく打てた</span>
+          <span id="correct" class="value">0</span><span class="unit">文字</span>
+        </div>
+        <div class="stat">
+          <span class="label">コンボ</span>
+          <span id="combo" class="value">0</span>
+        </div>
+        <div class="stat">
+          <span class="label">たおした</span>
+          <span id="defeats" class="value">0</span><span class="unit">体</span>
+        </div>
+      </div>
+
+      <div class="monster-area">
+        <div id="monster" class="monster">👾</div>
+        <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
+        <span id="hp-text" class="hp-text"></span>
+      </div>
+
+      <div id="card" class="prompt-card">
+        <div id="display" class="display"></div>
+        <div id="kana" class="kana"></div>
+        <div id="romaji" class="romaji"></div>
+        <div class="typed-row">
+          <span class="typed-label">入力中</span>
+          <span id="typed" class="typed"></span>
+        </div>
+      </div>
+
+      <p class="hint">ローマ字で入力してください（例：し → shi / si どちらでも可）</p>
+      <button id="quit-btn" class="btn quit" type="button">やめる（Esc）</button>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <h2 class="result-title">けっか</h2>
+      <dl class="results">
+        <div><dt>打てた文字数</dt><dd id="res-chars">0</dd></div>
+        <div><dt>正解率</dt><dd id="res-acc">0%</dd></div>
+        <div><dt>最大コンボ</dt><dd id="res-combo">0</dd></div>
+        <div><dt>たおした数</dt><dd id="res-defeats">0</dd></div>
+        <div><dt>ランク</dt><dd id="res-rank">D</dd></div>
+      </dl>
+      <button id="retry-btn" class="btn primary" type="button">もう一度</button>
+      <p><a class="home-link" href="../index.html">TOPに戻る</a></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

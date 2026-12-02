@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>モンスターたおし</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- スタート画面 -->
+  <section id="screen-start" class="screen active">
+    <p class="eyebrow">TAP GAME</p>
+    <h1 class="title">モンスターたおし</h1>
+    <p class="subtitle">30秒スコアアタック</p>
+    <button id="start-btn" class="btn" type="button">タップでスタート</button>
+    <a class="home-link" href="../index.html">TOPに戻る</a>
+  </section>
+
+  <!-- プレイ画面 -->
+  <section id="screen-play" class="screen">
+    <div class="hud">
+      <div class="stat">
+        <span class="label">残り</span>
+        <span id="time" class="value">30</span>
+      </div>
+      <div class="stat">
+        <span class="label">スコア</span>
+        <span id="score" class="value">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">コンボ</span>
+        <span id="combo" class="value">0</span>
+        <span id="mult" class="mult">x1</span>
+      </div>
+    </div>
+    <div id="field" class="field"></div>
+    <button id="quit-btn" class="quit-btn" type="button">やめる（Esc）</button>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="screen-result" class="screen">
+    <p class="eyebrow">RESULT</p>
+    <h2 id="result-title" class="result-title">けっか</h2>
+    <dl class="results">
+      <div><dt>スコア</dt><dd id="res-score">0</dd></div>
+      <div><dt>たおした数</dt><dd id="res-defeats">0</dd></div>
+      <div><dt>最大コンボ</dt><dd id="res-combo">0</dd></div>
+      <div><dt>ランク</dt><dd id="res-rank">D</dd></div>
+    </dl>
+    <div class="actions">
+      <a id="share-btn" class="btn share" target="_blank" rel="noopener">Xでシェア</a>
+      <button id="retry-btn" class="btn" type="button">もう一度</button>
+      <a class="home-link" href="../index.html">TOPに戻る</a>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
