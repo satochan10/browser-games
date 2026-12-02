@@ -119,6 +119,38 @@ body {
   color: var(--muted);
 }
 
+/* 遊び方 */
+.rules {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(38, 50, 63, 0.12);
+  list-style: none;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rule-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.rules strong {
+  color: #e0457a;
+}
+
 /* ボタン（タップしやすい大きさ） */
 .btn {
   display: inline-block;
