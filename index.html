@@ -91,8 +91,8 @@
     /* ゲーム一覧 */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
     }
 
     .game {
@@ -119,12 +119,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      aspect-ratio: 4 / 3;
-      margin-bottom: 20px;
-      border-radius: 16px;
+      aspect-ratio: 16 / 9;
+      margin-bottom: 14px;
+      border-radius: 14px;
       background: linear-gradient(135deg, #fff1c2 0%, #ffd0dc 100%);
       color: var(--muted);
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.2em;
     }
@@ -171,6 +171,56 @@
     .game:active .play {
       transform: translateY(3px);
       box-shadow: 0 2px 0 var(--orange-dark);
+    }
+
+    /* スマホ：画像を左、文字を右に並べて、カードを小さく */
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .game {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding: 10px;
+        border-radius: 18px;
+      }
+
+      .thumb {
+        flex: 0 0 96px;
+        width: 96px;
+        aspect-ratio: 1 / 1;
+        margin-bottom: 0;
+        border-radius: 12px;
+        font-size: 11px;
+      }
+
+      .body {
+        padding: 0 6px 0 0;
+      }
+
+      .tag {
+        margin-bottom: 4px;
+        font-size: 11px;
+      }
+
+      .game h2 {
+        margin-bottom: 4px;
+        font-size: 17px;
+      }
+
+      .game p {
+        margin-bottom: 8px;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .play {
+        padding: 7px 16px;
+        font-size: 13px;
+      }
     }
 
     footer {
