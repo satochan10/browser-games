@@ -173,6 +173,14 @@
       box-shadow: 0 2px 0 var(--orange-dark);
     }
 
+    /* PC幅では、カードの列を今の70%に絞って中央に寄せる */
+    @media (min-width: 601px) {
+      .grid {
+        width: 70%;
+        margin: 0 auto;
+      }
+    }
+
     /* カードは全画面幅で横長（画像を左、文字を右） */
     @media all {
       .grid {
