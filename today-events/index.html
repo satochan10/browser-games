@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>今日は何の日</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <p class="eyebrow">TODAY</p>
+      <h1 class="title">今日は何の日</h1>
+    </header>
+
+    <!-- 日付の移動 -->
+    <section class="datebar" aria-label="日付の移動">
+      <button id="prev-btn" class="nav-btn" type="button">◀ 前日</button>
+      <input id="date-input" class="date-input" type="date" aria-label="日付を選ぶ">
+      <button id="next-btn" class="nav-btn" type="button">翌日 ▶</button>
+    </section>
+
+    <!-- 大きな日付 -->
+    <p id="date-heading" class="date-heading" aria-live="polite"></p>
+
+    <!-- 読み込み中・エラー・データなしの表示 -->
+    <div id="status" class="status" role="status"></div>
+
+    <!-- 各カテゴリの一覧 -->
+    <div id="sections" class="sections"></div>
+
+    <div class="tools">
+      <button id="image-btn" class="btn" type="button" disabled>シェア画像を保存</button>
+    </div>
+
+    <p class="source">
+      出典：<a id="source-link" href="https://ja.wikipedia.org/" target="_blank" rel="noopener">日本語版ウィキペディア</a>（CC BY-SA 4.0）
+    </p>
+
+    <a class="home-link" href="../index.html">TOPに戻る</a>
+  </main>
+
+  <!-- 投稿文テンプレート -->
+  <dialog id="post-dialog" class="post-dialog">
+    <div class="post-inner">
+      <p class="post-label">投稿文のテンプレート</p>
+      <p id="post-item" class="post-item"></p>
+
+      <div class="tabs" role="group" aria-label="テンプレートの種類">
+        <button class="tab" type="button" data-kind="fact" aria-pressed="true">事実紹介</button>
+        <button class="tab" type="button" data-kind="question" aria-pressed="false">問いかけ</button>
+        <button class="tab" type="button" data-kind="opinion" aria-pressed="false">感想つき</button>
+      </div>
+
+      <textarea id="post-text" class="post-text" rows="5" aria-label="投稿文"></textarea>
+
+      <div class="post-actions">
+        <button id="copy-btn" class="btn" type="button">コピー</button>
+        <button id="close-btn" class="btn ghost" type="button">閉じる</button>
+      </div>
+      <p id="copy-msg" class="copy-msg" role="status"></p>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
