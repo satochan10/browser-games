@@ -249,6 +249,10 @@
       margin: 4px 0 10px;
     }
 
+    .quit {
+      margin-top: 14px;
+    }
+
     /* テンキー（3×4） */
     .keypad {
       width: 100%;
@@ -368,6 +372,8 @@
       <button class="key" type="button" data-d="9" disabled>9</button>
       <button class="key zero" type="button" data-d="0" disabled>0</button>
     </div>
+
+    <button id="quit-btn" class="btn ghost small quit" type="button">やめる（Esc）</button>
   </section>
 
   <!-- 結果画面 -->
@@ -669,6 +675,18 @@
 
       // ---------- イベント ----------
 
+      // ゲームを途中でやめて、スタート画面に戻る（ハイスコアは変えない）
+      function quitGame() {
+        runId++;              // 進行中のタイマーを無効にする
+        canInput = false;
+        setKeysEnabled(false);
+        el.message.className = 'message';
+        el.message.textContent = '';
+        el.reveal.hidden = true;
+        el.bestStart.textContent = bestText(loadBest());
+        show('start');
+      }
+
       function startGame() {
         show('game');
         startLevel(START_LEVEL);
@@ -684,6 +702,7 @@
       });
 
       el.undoBtn.addEventListener('click', undo);
+      document.getElementById('quit-btn').addEventListener('click', quitGame);
 
       el.copyBtn.addEventListener('click', function () {
         var text = '数字おぼえでレベル' + lastResult + 'まで行けた！ ' + HUB_URL;
@@ -695,7 +714,12 @@
 
       // PCでのキーボード操作（0〜9・Backspace）
       document.addEventListener('keydown', function (e) {
-        if (screens.game.hidden || !canInput) return;
+        if (screens.game.hidden) return;
+        if (e.key === 'Escape') {
+          quitGame();
+          return;
+        }
+        if (!canInput) return;
         if (/^[0-9]$/.test(e.key)) {
           press(parseInt(e.key, 10));
         } else if (e.key === 'Backspace') {
