@@ -10,8 +10,8 @@
   var CATEGORIES = [
     { key: 'holidays', section: '記念日・年中行事', title: '今日は何の日（記念日・祝日）', noYear: true },
     { key: 'events', section: 'できごと', title: '歴史の出来事' },
-    { key: 'births', section: '誕生日', title: '誕生日' },
-    { key: 'deaths', section: '忌日', title: '命日' }
+    { key: 'births', section: '誕生日', title: '誕生日', sortNewestFirst: true },
+    { key: 'deaths', section: '忌日', title: '命日', sortNewestFirst: true }
   ];
 
   var cache = new Map();   // 日付（月日）ごとの取得結果
@@ -170,11 +170,20 @@
     return items;
   }
 
+  // 年の新しい順（年がない項目は最後）
+  function byYearDesc(a, b) {
+    if (!a.year && !b.year) return 0;
+    if (!a.year) return 1;
+    if (!b.year) return -1;
+    return Number(b.year) - Number(a.year);
+  }
+
   function parseWikitext(text) {
     var sections = splitSections(text);
     var data = {};
     CATEGORIES.forEach(function (cat) {
       data[cat.key] = parseItems(sections[cat.section], cat.noYear);
+      if (cat.sortNewestFirst) data[cat.key].sort(byYearDesc);
     });
     return data;
   }
@@ -272,6 +281,7 @@
       card.appendChild(list);
 
       var more = null;
+      var topClose = null;
       var expanded = false;
 
       function draw() {
@@ -282,20 +292,37 @@
         });
       }
 
+      function setExpanded(value) {
+        expanded = value;
+        if (more) {
+          more.textContent = expanded ? '閉じる' : 'もっと見る（残り' + (items.length - PREVIEW_COUNT) + '件）';
+        }
+        if (topClose) topClose.hidden = !expanded;
+        draw();
+      }
+
       if (items.length > PREVIEW_COUNT) {
+        // 見出しの下の「閉じる」（展開中のみ表示）
+        topClose = document.createElement('button');
+        topClose.type = 'button';
+        topClose.className = 'more close-top';
+        topClose.textContent = '閉じる';
+        topClose.hidden = true;
+        topClose.addEventListener('click', function () {
+          setExpanded(false);
+          card.scrollIntoView({ block: 'start' });
+        });
+        card.insertBefore(topClose, list);
+
         more = document.createElement('button');
         more.type = 'button';
         more.className = 'more';
-        more.addEventListener('click', function () {
-          expanded = !expanded;
-          more.textContent = expanded ? '閉じる' : 'もっと見る（残り' + (items.length - PREVIEW_COUNT) + '件）';
-          draw();
-        });
+        more.addEventListener('click', function () { setExpanded(!expanded); });
         more.textContent = 'もっと見る（残り' + (items.length - PREVIEW_COUNT) + '件）';
+        card.appendChild(more);
       }
 
       draw();
-      if (more) card.appendChild(more);
       el.sections.appendChild(card);
     });
   }
