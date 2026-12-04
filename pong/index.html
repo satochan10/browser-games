@@ -43,9 +43,13 @@
 
     /* ---------- ゲームの土台（縦横比を保って中央に配置） ---------- */
 
+    /* 上（スコア）と下（ボタン）の帯の間に、フィールドを収める */
     #stage {
       position: fixed;
-      inset: 0;
+      top: 64px;
+      bottom: 64px;
+      left: 0;
+      right: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -63,7 +67,11 @@
       position: fixed;
       left: 0;
       right: 0;
-      top: max(10px, env(safe-area-inset-top));
+      top: 0;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       font-size: clamp(34px, 9vw, 52px);
       font-weight: 900;
@@ -94,8 +102,9 @@
       box-shadow: 0 1px 0 #d9d2bd;
     }
 
-    #pause-btn { left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); }
-    #mute-btn { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+    /* 下の帯の中に置く（フィールドには重ならない） */
+    #pause-btn { left: 12px; bottom: 12px; }
+    #mute-btn { right: 12px; bottom: 12px; }
 
     /* ---------- 画面（スタート・一時停止・結果） ---------- */
 
@@ -425,8 +434,9 @@
 
       function resize() {
         var dpr = window.devicePixelRatio || 1;
-        // 画面に収まる最大の大きさ（余白を少し残す）
-        scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+        // 上下の帯（各64px）を除いた範囲に収まる最大の大きさ
+        var availH = Math.max(100, window.innerHeight - 128);
+        scale = Math.min(window.innerWidth / W, availH / H);
         var cssW = Math.floor(W * scale);
         var cssH = Math.floor(H * scale);
         canvas.style.width = cssW + 'px';
