@@ -35,9 +35,17 @@
     .bg {
       position: fixed;
       inset: 0;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    /* 背景動画（ループ再生・音なし・画面いっぱいに切り抜き） */
+    .bg video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
     }
 
     .bg::after {
@@ -86,7 +94,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 25vw;
+      font-size: 17vw;
       font-weight: 900;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -259,7 +267,9 @@
   </style>
 </head>
 <body>
-  <div id="bg" class="bg"></div>
+  <div id="bg" class="bg">
+    <video id="bg-video" muted loop playsinline preload="auto" hidden></video>
+  </div>
 
   <main id="app" class="app">
     <div class="top">
@@ -323,7 +333,7 @@
     (function () {
       'use strict';
 
-      var BG_FILES = { cafe: 'bg-cafe.webp', rain: 'bg-rain.webp', forest: 'bg-forest.webp', night: 'bg-night.webp', none: '' };
+      var BG_FILES = { cafe: 'bg-cafe-loop.mp4', rain: 'bg-rain-loop.mp4', forest: 'bg-forest-loop.mp4', night: 'bg-night-loop.mp4', none: '' };
       var BG_LABELS = { cafe: 'カフェ', rain: '雨の窓辺', forest: '森', night: '夜のデスク', none: 'なし' };
       var SOUND_LABELS = { rain: '雨音', cafe: 'カフェ', white: 'ホワイトノイズ', off: '無音' };
       var DEFAULTS = { bg: 'cafe', sound: 'off', volume: 50, focus: 25, rest: 5 };
@@ -339,6 +349,7 @@
 
       var el = {
         bg: document.getElementById('bg'),
+        video: document.getElementById('bg-video'),
         app: document.getElementById('app'),
         phase: document.getElementById('phase'),
         session: document.getElementById('session'),
@@ -601,10 +612,21 @@
 
       // ---------- 背景 ----------
 
-      // 「なし」のときは、ページ全体のグラデーションだけを見せる
+      // 「なし」のときは動画を隠して、ページ全体のグラデーションだけを見せる
       function applyBackground() {
         var file = BG_FILES[settings.bg];
-        el.bg.style.backgroundImage = file ? 'url("' + file + '")' : 'none';
+        if (!file) {
+          el.video.pause();
+          el.video.hidden = true;
+          return;
+        }
+        el.video.hidden = false;
+        if (el.video.getAttribute('data-file') !== file) {
+          el.video.setAttribute('data-file', file);
+          el.video.src = file;
+        }
+        var p = el.video.play();
+        if (p && p.catch) p.catch(function () { /* 自動再生が止められたときは静止画のまま */ });
       }
 
       // ---------- 設定パネル ----------
