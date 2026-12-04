@@ -74,6 +74,13 @@ body {
   background: linear-gradient(90deg, var(--sun), var(--orange));
 }
 
+.tagline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 /* 日付の移動 */
 .datebar {
   display: flex;
