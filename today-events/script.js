@@ -383,6 +383,8 @@
     el.sourceLink.href = WIKI_BASE + encodeURIComponent(pageTitle(day));
 
     el.sections.textContent = '';
+    lists = [];
+    updateFloatBack();
     setStatus('loading');
 
     fetchDay(day).then(function (data) {
