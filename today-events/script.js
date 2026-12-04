@@ -16,7 +16,6 @@
 
   var cache = new Map();   // 日付（月日）ごとの取得結果
   var current = null;      // 表示中の日付（ローカル時刻の0時）
-  var currentData = null;  // 表示中のデータ（画像保存に使う）
   var todayKey = ymd(new Date());
   var requestSeq = 0;      // 古い通信の結果を捨てるための番号
   var post = null;         // 投稿文ダイアログで開いている項目
@@ -28,7 +27,6 @@
     heading: document.getElementById('date-heading'),
     status: document.getElementById('status'),
     sections: document.getElementById('sections'),
-    imageBtn: document.getElementById('image-btn'),
     sourceLink: document.getElementById('source-link'),
     dialog: document.getElementById('post-dialog'),
     postItem: document.getElementById('post-item'),
@@ -320,20 +318,16 @@
     el.sourceLink.href = WIKI_BASE + encodeURIComponent(pageTitle(day));
 
     el.sections.textContent = '';
-    el.imageBtn.disabled = true;
-    currentData = null;
     setStatus('loading');
 
     fetchDay(day).then(function (data) {
       if (seq !== requestSeq) return;
-      currentData = data;
       if (countAll(data) === 0) {
         setStatus('empty', 'この日の情報は見つかりませんでした。（ウィキペディアに項目がない日の可能性があります）');
         return;
       }
       setStatus(null);
       renderSections(day, data);
-      el.imageBtn.disabled = false;
     }).catch(function (err) {
       if (seq !== requestSeq) return;
       setStatus('error', errorMessage(err));
@@ -437,96 +431,6 @@
   });
 
   el.closeBtn.addEventListener('click', closePost);
-
-  // ---------- シェア画像（Canvas。画像はサーバーに送らない） ----------
-
-  function fitText(ctx, text, maxWidth) {
-    if (ctx.measureText(text).width <= maxWidth) return text;
-    var t = text;
-    while (t.length > 0 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1);
-    return t + '…';
-  }
-
-  function pickRows(data) {
-    var rows = [];
-    (data.holidays || []).slice(0, 2).forEach(function (it) {
-      rows.push({ label: '記念日', text: it.text });
-    });
-    (data.events || []).slice(0, 2).forEach(function (it) {
-      rows.push({ label: 'できごと', text: (it.year ? it.year + '年 ' : '') + it.text });
-    });
-    (data.births || []).slice(0, 1).forEach(function (it) {
-      rows.push({ label: '誕生日', text: it.text + (it.year ? '（' + it.year + '年生まれ）' : '') });
-    });
-    (data.deaths || []).slice(0, 1).forEach(function (it) {
-      rows.push({ label: '命日', text: it.text + (it.year ? '（' + it.year + '年没）' : '') });
-    });
-    return rows;
-  }
-
-  function makeImage() {
-    if (!currentData) return;
-    var day = current;
-    var W = 1200;
-    var H = 630;
-    var FONT = '"Hiragino Sans", "Yu Gothic", "Hiragino Kaku Gothic ProN", system-ui, sans-serif';
-
-    var canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    var ctx = canvas.getContext('2d');
-
-    var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#fff8e7');
-    bg.addColorStop(1, '#e6f7ff');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#26323f';
-    ctx.font = '900 64px ' + FONT;
-    ctx.fillText('今日は何の日', 80, 120);
-
-    var accent = ctx.createLinearGradient(80, 0, 176, 0);
-    accent.addColorStop(0, '#ffe066');
-    accent.addColorStop(1, '#ffb020');
-    ctx.fillStyle = accent;
-    ctx.fillRect(80, 140, 96, 8);
-
-    ctx.fillStyle = '#26323f';
-    ctx.font = '900 40px ' + FONT;
-    ctx.fillText(dateLabel(day), 80, 210);
-
-    var rows = pickRows(currentData);
-    var y = 280;
-    rows.forEach(function (r) {
-      ctx.font = '900 26px ' + FONT;
-      ctx.fillStyle = '#e8900a';
-      ctx.fillText(r.label, 80, y);
-
-      ctx.font = '700 32px ' + FONT;
-      ctx.fillStyle = '#26323f';
-      ctx.fillText(fitText(ctx, r.text, W - 80 - 250 - 60), 250, y);
-      y += 56;
-    });
-
-    ctx.font = '700 22px ' + FONT;
-    ctx.fillStyle = '#5b6470';
-    ctx.fillText('出典：日本語版ウィキペディア（CC BY-SA 4.0）', 80, H - 40);
-
-    canvas.toBlob(function (blob) {
-      if (!blob) return;
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'today-events-' + pad(day.getMonth() + 1) + pad(day.getDate()) + '.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    }, 'image/png');
-  }
-
-  el.imageBtn.addEventListener('click', makeImage);
 
   // ---------- 起動 ----------
 
