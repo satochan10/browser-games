@@ -88,6 +88,21 @@
       color: var(--muted);
     }
 
+    /* カテゴリ（ゲーム・ツール）ごとの区切り */
+    .category {
+      margin-bottom: 40px;
+    }
+
+    .cat-title {
+      margin: 0 0 14px;
+      padding-left: 12px;
+      border-left: 5px solid var(--accent-2);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
     /* ゲーム一覧 */
     .grid {
       display: grid;
@@ -274,7 +289,10 @@
       <p class="lead">ブラウザで遊べるゲームと、ちょっと便利なツールを置いています。</p>
     </header>
 
-    <div class="grid">
+    <!-- ゲーム -->
+    <section class="category">
+      <h2 class="cat-title">ゲーム</h2>
+      <div class="grid">
       <!-- 新しいゲームを追加するときは、このカードを1つコピーして中身を書き換える -->
       <!-- 一旦非表示：再表示するときは、このコメントの開始と終了の記号を外す
       <a class="game" href="./typing-game/index.html">
@@ -298,16 +316,6 @@
         </div>
       </a>
 
-      <a class="game" href="./today-events/index.html">
-        <div class="thumb emoji" aria-hidden="true">📅</div>
-        <div class="body">
-          <span class="tag">TOOL</span>
-          <h2>今日は何の日</h2>
-          <p>今日の記念日・歴史の出来事・誕生日・命日を表示。SNS投稿のネタ探しに使えます。</p>
-          <span class="play">開く</span>
-        </div>
-      </a>
-
       <a class="game" href="./numbers-memory/index.html">
         <div class="thumb emoji" aria-hidden="true">🔢</div>
         <div class="body">
@@ -317,7 +325,24 @@
           <span class="play">遊ぶ</span>
         </div>
       </a>
-    </div>
+      </div>
+    </section>
+
+    <!-- ツール -->
+    <section class="category">
+      <h2 class="cat-title">ツール</h2>
+      <div class="grid">
+      <a class="game" href="./today-events/index.html">
+        <div class="thumb emoji" aria-hidden="true">📅</div>
+        <div class="body">
+          <span class="tag">TOOL</span>
+          <h2>今日は何の日</h2>
+          <p>今日の記念日・歴史の出来事・誕生日・命日を表示。SNS投稿のネタ探しに使えます。</p>
+          <span class="play">開く</span>
+        </div>
+      </a>
+      </div>
+    </section>
 
     <footer>© ゆるくAI実験</footer>
   </main>
