@@ -272,6 +272,33 @@ body {
   display: none;
 }
 
+/* 右下に追従する「閉じて上に戻る」ボタン */
+.float-back {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  z-index: 10;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sun) 0%, var(--orange) 100%);
+  box-shadow: 0 5px 0 var(--orange-dark), 0 10px 20px rgba(38, 50, 63, 0.2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.float-back:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--orange-dark);
+}
+
+.float-back[hidden] {
+  display: none;
+}
+
 .empty {
   margin: 0 0 6px;
   font-size: 14px;
