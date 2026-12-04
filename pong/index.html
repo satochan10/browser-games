@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ポン</title>
+  <style>
+    :root {
+      --cream: #fff8e7;
+      --sky: #e6f7ff;
+      --ink: #26323f;
+      --muted: #5b6470;
+      --sun: #ffe066;
+      --orange: #ffb020;
+      --orange-dark: #e8900a;
+      --ball: #ff9f1c;
+      --error: #c0392b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "M PLUS Rounded 1c", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 2px, transparent 2.5px) 0 0 / 28px 28px,
+        linear-gradient(160deg, var(--cream) 0%, var(--sky) 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none; /* 画面のスクロールや引っ張り更新を止める */
+      overscroll-behavior: none;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* ---------- ゲームの土台（縦横比を保って中央に配置） ---------- */
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #field {
+      display: block;
+      background: #fffdf4;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(38, 50, 63, 0.18);
+    }
+
+    /* スコア（画面上部に大きく） */
+    .score {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: max(10px, env(safe-area-inset-top));
+      text-align: center;
+      font-size: clamp(34px, 9vw, 52px);
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 2;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .hud-btn {
+      position: fixed;
+      z-index: 3;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 3px 0 #d9d2bd;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .hud-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d9d2bd;
+    }
+
+    #pause-btn { left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); }
+    #mute-btn { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+
+    /* ---------- 画面（スタート・一時停止・結果） ---------- */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(255, 248, 231, 0.94);
+      text-align: center;
+    }
+
+    .panel {
+      width: min(92vw, 380px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(44px, 12vw, 64px);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .title::after {
+      content: "";
+      display: block;
+      width: 90px;
+      height: 6px;
+      margin: 10px auto 0;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--sun), var(--orange));
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .label {
+      margin: 8px 0 0;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .options {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .opt {
+      min-height: 48px;
+      min-width: 88px;
+      padding: 8px 14px;
+      border: 2px solid #e5dcc2;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt[aria-pressed="true"] {
+      border-color: var(--orange);
+      background: var(--sun);
+      font-weight: 900;
+    }
+
+    .wins {
+      margin: 6px 0 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .btn {
+      min-height: 60px;
+      min-width: 180px;
+      padding: 12px 30px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--sun) 0%, var(--orange) 100%);
+      box-shadow: 0 5px 0 var(--orange-dark);
+      color: var(--ink);
+      font: inherit;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--orange-dark);
+    }
+
+    .btn.ghost {
+      background: #fff;
+      box-shadow: 0 5px 0 #d9d2bd;
+    }
+
+    .btn.ghost:active {
+      box-shadow: 0 2px 0 #d9d2bd;
+    }
+
+    .btn.small {
+      min-width: 0;
+      min-height: 48px;
+      padding: 10px 22px;
+      font-size: 16px;
+    }
+
+    .result {
+      margin: 0;
+      font-size: clamp(48px, 14vw, 72px);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .result.win { color: var(--orange-dark); }
+    .result.lose { color: var(--muted); }
+
+    .final {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .copy-msg {
+      min-height: 20px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--orange-dark);
+    }
+
+    .copy-msg.error { color: var(--error); }
+
+    .home-link {
+      display: inline-block;
+      min-height: 44px;
+      line-height: 44px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="field" aria-label="ポンの画面"></canvas>
+  </div>
+
+  <div id="score" class="score" hidden>0 - 0</div>
+  <button id="pause-btn" class="hud-btn" type="button" hidden>一時停止</button>
+  <button id="mute-btn" class="hud-btn" type="button" hidden>音：オン</button>
+
+  <!-- スタート画面 -->
+  <section id="screen-start" class="overlay">
+    <div class="panel">
+      <h1 class="title">ポン</h1>
+      <p class="lead">指でバーを動かして、ボールを打ち返そう。<br>先に5点取った方の勝ち。</p>
+      <p class="label">AIの強さ</p>
+      <div id="difficulty-start" class="options"></div>
+      <p id="wins-start" class="wins"></p>
+      <button id="start-btn" class="btn" type="button">スタート</button>
+      <a class="home-link" href="../index.html">TOPに戻る</a>
+    </div>
+  </section>
+
+  <!-- 一時停止 -->
+  <section id="screen-pause" class="overlay" hidden>
+    <div class="panel">
+      <h2 class="title" style="font-size:44px">一時停止</h2>
+      <button id="resume-btn" class="btn" type="button">再開</button>
+      <button id="quit-btn" class="btn ghost small" type="button">やめる</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="screen-result" class="overlay" hidden>
+    <div class="panel">
+      <p id="result-title" class="result"></p>
+      <p id="result-score" class="final"></p>
+      <p id="result-wins" class="wins"></p>
+      <div class="actions">
+        <button id="retry-btn" class="btn" type="button">もう一度</button>
+        <button id="change-btn" class="btn ghost small" type="button">難易度を変える</button>
+        <button id="copy-btn" class="btn ghost small" type="button">結果をコピー</button>
+        <p id="copy-msg" class="copy-msg" role="status"></p>
+      </div>
+      <a class="home-link" href="../index.html">TOPに戻る</a>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- 定数（ゲーム上の座標。画面の大きさに合わせて拡大縮小する） ----------
+      var W = 360;
+      var H = 640;
+      var PADDLE_W = 84;
+      var PADDLE_H = 12;
+      var PLAYER_Y = H - 48;   // 自分のバー（下）
+      var AI_Y = 48;           // AIのバー（上）
+      var BALL_R = 7;
+      var WIN_POINTS = 5;
+      var BASE_SPEED = 260;    // ボールの初期速さ（px/秒）
+      var MAX_SPEED = 560;
+      var SPEED_UP = 1.04;     // バーに当たるたびの加速
+      var MAX_ANGLE = Math.PI / 3; // バーの端で跳ね返る最大角（60°）
+      var KEY_SPEED = 420;     // 矢印キーでの移動速さ（PC用）
+      var MAX_STEP = 4;        // 1回の判定で進める最大距離（すり抜け防止）
+
+      var DIFFICULTY = {
+        easy:   { label: '弱い',   aiSpeed: 150, delay: 0.35 },
+        normal: { label: 'ふつう', aiSpeed: 230, delay: 0.2 },
+        hard:   { label: '強い',   aiSpeed: 330, delay: 0.08 }
+      };
+      var DIFF_KEY = 'pong-difficulty';
+      var WINS_KEY = 'pong-wins';
+      var MUTE_KEY = 'pong-mute';
+      var HUB_URL = 'https://browser-games-seven.vercel.app/';
+
+      // ---------- 状態 ----------
+      var canvas = document.getElementById('field');
+      var ctx = canvas.getContext('2d');
+      var scale = 1;
+
+      var state = 'start';     // 'start' | 'playing' | 'paused' | 'over'
+      var difficulty = loadDifficulty();
+      var muted = loadMute();
+
+      var playerX = (W - PADDLE_W) / 2;
+      var aiX = (W - PADDLE_W) / 2;
+      var ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, speed: BASE_SPEED };
+      var scorePlayer = 0;
+      var scoreAi = 0;
+      var gameTime = 0;        // プレイ中の経過時間（秒）
+      var samples = [];        // AIが見るボールの位置（遅れを作るため）
+      var lastResult = null;   // 結果画面のコピー用
+      var pointerActive = false;
+      var keys = { left: false, right: false };
+
+      var el = {
+        score: document.getElementById('score'),
+        pause: document.getElementById('pause-btn'),
+        mute: document.getElementById('mute-btn'),
+        screenStart: document.getElementById('screen-start'),
+        screenPause: document.getElementById('screen-pause'),
+        screenResult: document.getElementById('screen-result'),
+        difficultyStart: document.getElementById('difficulty-start'),
+        winsStart: document.getElementById('wins-start'),
+        startBtn: document.getElementById('start-btn'),
+        resume: document.getElementById('resume-btn'),
+        quit: document.getElementById('quit-btn'),
+        resultTitle: document.getElementById('result-title'),
+        resultScore: document.getElementById('result-score'),
+        resultWins: document.getElementById('result-wins'),
+        retry: document.getElementById('retry-btn'),
+        change: document.getElementById('change-btn'),
+        copy: document.getElementById('copy-btn'),
+        copyMsg: document.getElementById('copy-msg')
+      };
+
+      // ---------- 保存（localStorage） ----------
+
+      function loadDifficulty() {
+        try {
+          var v = localStorage.getItem(DIFF_KEY);
+          return DIFFICULTY[v] ? v : 'normal';
+        } catch (e) {
+          return 'normal';
+        }
+      }
+
+      function saveDifficulty() {
+        try { localStorage.setItem(DIFF_KEY, difficulty); } catch (e) { /* 保存できなくても続行 */ }
+      }
+
+      function loadWins() {
+        try {
+          var v = parseInt(localStorage.getItem(WINS_KEY), 10);
+          return isNaN(v) ? 0 : v;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function addWin() {
+        var n = loadWins() + 1;
+        try { localStorage.setItem(WINS_KEY, String(n)); } catch (e) { /* 保存できなくても続行 */ }
+        return n;
+      }
+
+      function loadMute() {
+        try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+      }
+
+      function saveMute() {
+        try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) { /* 保存できなくても続行 */ }
+      }
+
+      // ---------- 画面サイズ（縦横比を保って拡大） ----------
+
+      function resize() {
+        var dpr = window.devicePixelRatio || 1;
+        // 画面に収まる最大の大きさ（余白を少し残す）
+        scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+        var cssW = Math.floor(W * scale);
+        var cssH = Math.floor(H * scale);
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+      }
+
+      // 画面の座標を、ゲーム上の座標（0〜W）に変換する
+      function toGameX(clientX) {
+        var rect = canvas.getBoundingClientRect();
+        return (clientX - rect.left) / rect.width * W;
+      }
+
+      // ---------- 音（Web Audioで生成するビープ） ----------
+
+      var audioCtx = null;
+
+      function ensureAudio() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function beep(freq, ms) {
+        if (muted) return;
+        var c = ensureAudio();
+        if (!c) return;
+        var o = c.createOscillator();
+        var g = c.createGain();
+        var t = c.currentTime;
+        o.type = 'square';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(t);
+        o.stop(t + ms / 1000 + 0.02);
+      }
+
+      // ---------- ゲームの進行 ----------
+
+      function serve(towardPlayer) {
+        // 中央から、斜め（上か下）へランダムな角度で発射
+        var angle = (25 + Math.random() * 20) * Math.PI / 180;
+        var sideX = Math.random() < 0.5 ? -1 : 1;
+        ball.x = W / 2;
+        ball.y = H / 2;
+        ball.speed = BASE_SPEED;
+        var dirY = towardPlayer ? 1 : -1;
+        ball.vx = sideX * ball.speed * Math.sin(angle);
+        ball.vy = dirY * ball.speed * Math.cos(angle);
+        samples = [];
+      }
+
+      function newMatch() {
+        scorePlayer = 0;
+        scoreAi = 0;
+        gameTime = 0;
+        playerX = (W - PADDLE_W) / 2;
+        aiX = (W - PADDLE_W) / 2;
+        // 最初はランダムに斜め上か斜め下
+        serve(Math.random() < 0.5);
+        updateScore();
+      }
+
+      function updateScore() {
+        el.score.textContent = scorePlayer + ' - ' + scoreAi;
+      }
+
+      function startMatch() {
+        ensureAudio();
+        newMatch();
+        state = 'playing';
+        el.screenStart.hidden = true;
+        el.screenResult.hidden = true;
+        el.screenPause.hidden = true;
+        el.score.hidden = false;
+        el.pause.hidden = false;
+        el.mute.hidden = false;
+        el.pause.textContent = '一時停止';
+      }
+
+      function pauseGame() {
+        if (state !== 'playing') return;
+        state = 'paused';
+        el.screenPause.hidden = false;
+      }
+
+      function resumeGame() {
+        if (state !== 'paused') return;
+        state = 'playing';
+        el.screenPause.hidden = true;
+      }
+
+      function endMatch() {
+        state = 'over';
+        var won = scorePlayer > scoreAi;
+        if (won) addWin();
+        lastResult = {
+          won: won,
+          player: scorePlayer,
+          ai: scoreAi,
+          level: DIFFICULTY[difficulty].label
+        };
+        el.resultTitle.textContent = won ? '勝ち！' : '負け';
+        el.resultTitle.className = 'result ' + (won ? 'win' : 'lose');
+        el.resultScore.textContent = 'スコア ' + scorePlayer + ' - ' + scoreAi;
+        el.resultWins.textContent = '通算の勝ち数：' + loadWins();
+        el.copyMsg.textContent = '';
+        el.copyMsg.classList.remove('error');
+        el.screenResult.hidden = false;
+        el.pause.hidden = true;
+      }
+
+      // 得点：負けた側へ向けて、ボールを再発射する
+      function score(playerScored) {
+        if (playerScored) scorePlayer++; else scoreAi++;
+        updateScore();
+        beep(440, 260);
+        if (scorePlayer >= WIN_POINTS || scoreAi >= WIN_POINTS) {
+          endMatch();
+          return;
+        }
+        serve(playerScored ? false : true);
+      }
+
+      // バーに当たったときの跳ね返り（当たった位置で角度が変わる）
+      function bounceFromPaddle(paddleX, dirY) {
+        var offset = (ball.x - (paddleX + PADDLE_W / 2)) / (PADDLE_W / 2);
+        offset = Math.max(-1, Math.min(1, offset));
+        var angle = offset * MAX_ANGLE;
+        ball.speed = Math.min(MAX_SPEED, ball.speed * SPEED_UP);
+        ball.vx = ball.speed * Math.sin(angle);
+        ball.vy = dirY * ball.speed * Math.cos(angle);
+        beep(660, 60);
+      }
+
+      // 1回の小さな移動と判定（すり抜け防止のため、細かく刻んで呼ぶ）
+      function step(dtSub) {
+        ball.x += ball.vx * dtSub;
+        ball.y += ball.vy * dtSub;
+
+        // 左右の壁
+        if (ball.x - BALL_R < 0) {
+          ball.x = BALL_R;
+          ball.vx = Math.abs(ball.vx);
+          beep(330, 30);
+        } else if (ball.x + BALL_R > W) {
+          ball.x = W - BALL_R;
+          ball.vx = -Math.abs(ball.vx);
+          beep(330, 30);
+        }
+
+        // 自分のバー（下）：下向きに来たボールだけ当たる
+        if (ball.vy > 0 &&
+            ball.y + BALL_R >= PLAYER_Y &&
+            ball.y - BALL_R <= PLAYER_Y + PADDLE_H &&
+            ball.x + BALL_R >= playerX &&
+            ball.x - BALL_R <= playerX + PADDLE_W) {
+          ball.y = PLAYER_Y - BALL_R;
+          bounceFromPaddle(playerX, -1);
+        }
+
+        // AIのバー（上）：上向きに来たボールだけ当たる
+        if (ball.vy < 0 &&
+            ball.y - BALL_R <= AI_Y + PADDLE_H &&
+            ball.y + BALL_R >= AI_Y &&
+            ball.x + BALL_R >= aiX &&
+            ball.x - BALL_R <= aiX + PADDLE_W) {
+          ball.y = AI_Y + PADDLE_H + BALL_R;
+          bounceFromPaddle(aiX, 1);
+        }
+      }
+
+      function update(dt) {
+        gameTime += dt;
+
+        // 矢印キーでの移動（PC用）
+        if (keys.left) playerX -= KEY_SPEED * dt;
+        if (keys.right) playerX += KEY_SPEED * dt;
+        playerX = Math.max(0, Math.min(W - PADDLE_W, playerX));
+
+        // AI：ボールの位置を少し遅れて見て、速度に上限をつけて追いかける
+        var d = DIFFICULTY[difficulty];
+        samples.push({ t: gameTime, x: ball.x });
+        while (samples.length > 2 && samples[1].t <= gameTime - d.delay) samples.shift();
+        var seen = samples[0].x;
+        var target = seen - PADDLE_W / 2;
+        var diff = target - aiX;
+        var maxMove = d.aiSpeed * dt;
+        aiX += Math.max(-maxMove, Math.min(maxMove, diff));
+        aiX = Math.max(0, Math.min(W - PADDLE_W, aiX));
+
+        // ボール：細かく刻んで動かす
+        var distance = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy) * dt;
+        var n = Math.max(1, Math.ceil(distance / MAX_STEP));
+        for (var i = 0; i < n; i++) {
+          if (state !== 'playing') break;
+          step(dt / n);
+          if (ball.y - BALL_R > H) {
+            score(false);   // 下を抜けた：AIの得点
+            break;
+          }
+          if (ball.y + BALL_R < 0) {
+            score(true);    // 上を抜けた：自分の得点
+            break;
+          }
+        }
+      }
+
+      // ---------- 描画 ----------
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // 中央線
+        ctx.setLineDash([10, 10]);
+        ctx.strokeStyle = 'rgba(38, 50, 63, 0.18)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, H / 2);
+        ctx.lineTo(W, H / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // バー（AIは上、自分は下）
+        ctx.fillStyle = '#26323f';
+        roundRect(aiX, AI_Y, PADDLE_W, PADDLE_H, 6);
+        ctx.fill();
+        ctx.fillStyle = '#e8900a';
+        roundRect(playerX, PLAYER_Y, PADDLE_W, PADDLE_H, 6);
+        ctx.fill();
+
+        // ボール
+        ctx.fillStyle = '#ff9f1c';
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // ---------- 操作 ----------
+
+      function onPointer(e) {
+        if (state !== 'playing') return;
+        // 指の位置にバーの中心を合わせる（絶対位置）
+        playerX = toGameX(e.clientX) - PADDLE_W / 2;
+        playerX = Math.max(0, Math.min(W - PADDLE_W, playerX));
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        pointerActive = true;
+        onPointer(e);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'mouse' || pointerActive) onPointer(e);
+      });
+      window.addEventListener('pointerup', function () { pointerActive = false; });
+      window.addEventListener('pointercancel', function () { pointerActive = false; });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') keys.left = true;
+        if (e.key === 'ArrowRight') keys.right = true;
+        if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+          if (state === 'playing') pauseGame();
+          else if (state === 'paused') resumeGame();
+        }
+      });
+      document.addEventListener('keyup', function (e) {
+        if (e.key === 'ArrowLeft') keys.left = false;
+        if (e.key === 'ArrowRight') keys.right = false;
+      });
+
+      // 画面を離れたら自動で一時停止
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) pauseGame();
+      });
+
+      el.pause.addEventListener('click', function () {
+        if (state === 'playing') pauseGame(); else resumeGame();
+      });
+      el.resume.addEventListener('click', resumeGame);
+      el.quit.addEventListener('click', function () {
+        state = 'start';
+        el.screenPause.hidden = true;
+        el.score.hidden = true;
+        el.pause.hidden = true;
+        el.mute.hidden = true;
+        showStart();
+      });
+
+      el.mute.addEventListener('click', function () {
+        muted = !muted;
+        saveMute();
+        renderMute();
+      });
+
+      function renderMute() {
+        el.mute.textContent = muted ? '音：オフ' : '音：オン';
+      }
+
+      // ---------- スタート・結果画面 ----------
+
+      function buildDifficulty(container, onPick) {
+        container.textContent = '';
+        Object.keys(DIFFICULTY).forEach(function (key) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = DIFFICULTY[key].label;
+          b.setAttribute('aria-pressed', String(key === difficulty));
+          b.addEventListener('click', function () { onPick(key); });
+          container.appendChild(b);
+        });
+      }
+
+      function pickDifficulty(key) {
+        difficulty = key;
+        saveDifficulty();
+        buildDifficulty(el.difficultyStart, pickDifficulty);
+      }
+
+      function showStart() {
+        state = 'start';
+        el.screenStart.hidden = false;
+        el.screenResult.hidden = true;
+        el.screenPause.hidden = true;
+        el.winsStart.textContent = '通算の勝ち数：' + loadWins();
+        buildDifficulty(el.difficultyStart, pickDifficulty);
+      }
+
+      el.startBtn.addEventListener('click', startMatch);
+      el.retry.addEventListener('click', startMatch);
+      el.change.addEventListener('click', showStart);
+
+      el.copy.addEventListener('click', function () {
+        if (!lastResult) return;
+        var text = 'ポンでAI（' + lastResult.level + '）に' + lastResult.player + '-' + lastResult.ai +
+          (lastResult.won ? 'で勝った！ ' : 'で負けた… ') + HUB_URL;
+        copyText(text).then(function (ok) {
+          el.copyMsg.classList.toggle('error', !ok);
+          el.copyMsg.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+        });
+      });
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // ---------- ループ ----------
+
+      var last = performance.now();
+
+      function frame(now) {
+        var dt = Math.min((now - last) / 1000, 1 / 30); // 長い停止のあとでも飛ばない
+        last = now;
+        if (state === 'playing') update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      renderMute();
+      showStart();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
