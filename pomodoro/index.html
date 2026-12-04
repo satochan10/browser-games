@@ -148,8 +148,13 @@
       box-shadow: 0 2px 0 #c9c2ad;
     }
 
-    .settings-btn {
+    .foot {
+      display: flex;
+      gap: 10px;
       margin-top: 14px;
+    }
+
+    .settings-btn {
       min-height: 44px;
       padding: 8px 18px;
       border: 2px solid rgba(255, 255, 255, 0.7);
@@ -284,7 +289,10 @@
       <button id="reset-btn" class="btn ghost" type="button">リセット</button>
     </div>
 
-    <button id="settings-btn" class="settings-btn" type="button">設定</button>
+    <div class="foot">
+      <button id="settings-btn" class="settings-btn" type="button">設定</button>
+      <button id="quit-btn" class="settings-btn" type="button">やめる（Esc）</button>
+    </div>
   </main>
 
   <!-- 設定パネル -->
@@ -695,6 +703,18 @@
         if (running) pause(); else start();
       });
       el.reset.addEventListener('click', resetTimer);
+      // やめる：タイマーを止めて、残り時間を集中の初期値に戻す
+      document.getElementById('quit-btn').addEventListener('click', resetTimer);
+
+      // Esc：設定パネルが開いていれば閉じる。開いていなければやめる
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (!el.sheet.hidden) {
+          el.sheet.hidden = true;
+        } else {
+          resetTimer();
+        }
+      });
 
       // 戻ってきたときにすぐ正しい時間にする（スリープ・他アプリからの復帰）
       document.addEventListener('visibilitychange', function () {
