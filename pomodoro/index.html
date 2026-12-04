@@ -98,6 +98,24 @@
       gap: 12px;
     }
 
+    /* 円の中の進捗（進んだ割合だけ下から赤く満たす） */
+    .fill-wrap {
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: rgba(230, 57, 70, 0.9);
+      transition: height 0.25s linear;
+    }
+
     /* 円形の残り時間リング */
     .dial {
       position: relative;
@@ -356,6 +374,9 @@
 
     <div class="stage">
       <div class="dial">
+        <div class="fill-wrap" aria-hidden="true">
+          <div id="fill" class="fill"></div>
+        </div>
         <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="ring-track" cx="50" cy="50" r="46"></circle>
           <circle id="ring-fg" class="ring-fg" cx="50" cy="50" r="46"></circle>
@@ -447,6 +468,7 @@
         session: document.getElementById('session'),
         time: document.getElementById('time'),
         ringFg: document.getElementById('ring-fg'),
+        fill: document.getElementById('fill'),
         total: document.getElementById('total'),
         dots: Array.prototype.slice.call(document.querySelectorAll('.dot')),
         toggle: document.getElementById('toggle-btn'),
@@ -522,6 +544,9 @@
         var ratio = total > 0 ? Math.min(1, Math.max(0, left / total)) : 0;
         el.ringFg.style.strokeDasharray = String(circumference);
         el.ringFg.style.strokeDashoffset = String(circumference * (1 - ratio));
+
+        // 円の中の赤い部分：進んだ割合（経過時間 ÷ 全体）
+        el.fill.style.height = String(Math.round((1 - ratio) * 1000) / 10) + '%';
 
         el.total.textContent = (isRest ? settings.rest : settings.focus) + '分 ' + (isRest ? '休憩' : '集中');
 
@@ -806,8 +831,13 @@
         if (running) pause(); else start();
       });
       el.reset.addEventListener('click', resetTimer);
-      // やめる：タイマーを止めて、残り時間を集中の初期値に戻す
-      document.getElementById('quit-btn').addEventListener('click', resetTimer);
+      // やめる：タイマーを止めて、TOPに戻る
+      function quitToTop() {
+        resetTimer();
+        window.location.href = '../index.html';
+      }
+
+      document.getElementById('quit-btn').addEventListener('click', quitToTop);
 
       // Esc：設定パネルが開いていれば閉じる。開いていなければやめる
       document.addEventListener('keydown', function (e) {
@@ -815,7 +845,7 @@
         if (!el.sheet.hidden) {
           el.sheet.hidden = true;
         } else {
-          resetTimer();
+          quitToTop();
         }
       });
 
