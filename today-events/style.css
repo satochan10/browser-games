@@ -81,6 +81,10 @@ body {
   color: var(--muted);
 }
 
+.top-link {
+  margin-top: 10px;
+}
+
 /* 日付の移動 */
 .datebar {
   display: flex;
