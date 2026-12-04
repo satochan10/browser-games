@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>数字おぼえ</title>
+  <style>
+    :root {
+      --cream: #fff8e7;
+      --sky: #e6f7ff;
+      --ink: #26323f;
+      --muted: #5b6470;
+      --sun: #ffe066;
+      --orange: #ffb020;
+      --orange-dark: #e8900a;
+      --error: #c0392b;
+      --ok: #2e8b57;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "M PLUS Rounded 1c", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 2px, transparent 2.5px) 0 0 / 28px 28px,
+        linear-gradient(160deg, var(--cream) 0%, var(--sky) 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    [hidden] { display: none !important; }
+
+    .screen {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4em;
+      color: var(--muted);
+    }
+
+    .title {
+      margin: 0 0 14px;
+      font-size: clamp(40px, 11vw, 64px);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .rule {
+      margin: 0 0 22px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .best {
+      margin: 0 0 24px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 32px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--sun) 0%, var(--orange) 100%);
+      box-shadow: 0 5px 0 var(--orange-dark);
+      color: var(--ink);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--orange-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.ghost {
+      background: #fff;
+      box-shadow: 0 5px 0 #d9d2bd;
+    }
+
+    .btn.ghost:active:not(:disabled) {
+      box-shadow: 0 2px 0 #d9d2bd;
+    }
+
+    .btn.small {
+      min-height: 44px;
+      padding: 8px 18px;
+      font-size: 15px;
+    }
+
+    .home-link {
+      display: inline-block;
+      margin-top: 18px;
+      min-height: 44px;
+      line-height: 44px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    /* ---------- ゲーム画面 ---------- */
+
+    #screen-game {
+      justify-content: flex-start;
+      padding: 12px 16px 16px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .hud .level {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 3px 0 #d9d2bd;
+    }
+
+    .stage {
+      flex: 1;
+      width: 100%;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress {
+      height: 24px;
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    /* 出題する数字（画面幅の約30%） */
+    .digit {
+      min-height: 1em;
+      font-size: min(30vw, 40vh, 200px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .message {
+      min-height: 32px;
+      margin: 8px 0 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .message.ok { color: var(--ok); }
+
+    /* 回答の並び */
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 60px;
+      margin: 8px 0;
+    }
+
+    .slot {
+      width: 52px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 0 #d9d2bd;
+      font-size: 30px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot.empty {
+      background: rgba(255, 255, 255, 0.5);
+      box-shadow: none;
+      border: 2px dashed #c9bf9f;
+    }
+
+    .slot.wrong {
+      background: #ffe1e1;
+      color: var(--error);
+      box-shadow: 0 3px 0 #f0b3b3;
+    }
+
+    .slot.right {
+      background: #e3f6ea;
+      color: var(--ok);
+      box-shadow: 0 3px 0 #b9e2c9;
+    }
+
+    .reveal {
+      margin: 6px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .reveal .label {
+      display: inline-block;
+      min-width: 4em;
+      text-align: left;
+      color: var(--muted);
+    }
+
+    .undo {
+      margin: 4px 0 10px;
+    }
+
+    /* テンキー（3×4） */
+    .keypad {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key {
+      min-height: 64px;
+      border: 0;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 5px 0 #d9d2bd;
+      color: var(--ink);
+      font: inherit;
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .key:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #d9d2bd;
+    }
+
+    .key:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .key.zero {
+      grid-column: 2;
+    }
+
+    /* ---------- 結果画面 ---------- */
+
+    .result-level {
+      margin: 4px 0 8px;
+      font-size: clamp(56px, 16vw, 88px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .result-level small {
+      font-size: 0.4em;
+      font-weight: 900;
+    }
+
+    .new-best {
+      min-height: 28px;
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--orange-dark);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .copy-msg {
+      min-height: 22px;
+      margin: 12px 0 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--orange-dark);
+    }
+
+    .copy-msg.error {
+      color: var(--error);
+    }
+  </style>
+</head>
+<body>
+  <!-- スタート画面 -->
+  <section id="screen-start" class="screen">
+    <p class="eyebrow">MEMORY GAME</p>
+    <h1 class="title">数字おぼえ</h1>
+    <p class="rule">一瞬出る数字を覚えて、<br>出た順番どおりにタップ。</p>
+    <p id="best-start" class="best"></p>
+    <button id="start-btn" class="btn" type="button">スタート</button>
+    <a class="home-link" href="../index.html">TOPに戻る</a>
+  </section>
+
+  <!-- ゲーム画面 -->
+  <section id="screen-game" class="screen" hidden>
+    <div class="hud">
+      <span id="level-label" class="level">レベル3</span>
+      <span id="digit-count" class="level">3桁</span>
+    </div>
+
+    <div class="stage">
+      <div id="progress" class="progress"></div>
+      <div id="digit" class="digit" aria-live="assertive"></div>
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <div id="slots" class="slots" aria-label="回答"></div>
+      <div id="reveal" class="reveal" hidden></div>
+    </div>
+
+    <button id="undo-btn" class="btn ghost small undo" type="button" disabled>1つ戻す</button>
+
+    <div id="keypad" class="keypad" aria-label="テンキー">
+      <button class="key" type="button" data-d="1" disabled>1</button>
+      <button class="key" type="button" data-d="2" disabled>2</button>
+      <button class="key" type="button" data-d="3" disabled>3</button>
+      <button class="key" type="button" data-d="4" disabled>4</button>
+      <button class="key" type="button" data-d="5" disabled>5</button>
+      <button class="key" type="button" data-d="6" disabled>6</button>
+      <button class="key" type="button" data-d="7" disabled>7</button>
+      <button class="key" type="button" data-d="8" disabled>8</button>
+      <button class="key" type="button" data-d="9" disabled>9</button>
+      <button class="key zero" type="button" data-d="0" disabled>0</button>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="screen-result" class="screen" hidden>
+    <p class="eyebrow">RESULT</p>
+    <p class="result-level"><small>レベル</small><span id="result-level">3</span></p>
+    <p id="new-best" class="new-best"></p>
+    <p id="best-result" class="best"></p>
+    <div class="actions">
+      <button id="retry-btn" class="btn" type="button">もう一度</button>
+      <button id="copy-btn" class="btn ghost" type="button">結果をコピー</button>
+    </div>
+    <p id="copy-msg" class="copy-msg" role="status"></p>
+    <a class="home-link" href="../index.html">TOPに戻る</a>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var START_LEVEL = 3;
+      var HUB_URL = 'https://browser-games-seven.vercel.app/';
+      var STORAGE_KEY = 'numbers-memory-best';
+
+      var screens = {
+        start: document.getElementById('screen-start'),
+        game: document.getElementById('screen-game'),
+        result: document.getElementById('screen-result')
+      };
+      var el = {
+        bestStart: document.getElementById('best-start'),
+        startBtn: document.getElementById('start-btn'),
+        levelLabel: document.getElementById('level-label'),
+        digitCount: document.getElementById('digit-count'),
+        progress: document.getElementById('progress'),
+        digit: document.getElementById('digit'),
+        message: document.getElementById('message'),
+        slots: document.getElementById('slots'),
+        reveal: document.getElementById('reveal'),
+        undoBtn: document.getElementById('undo-btn'),
+        keys: Array.prototype.slice.call(document.querySelectorAll('.key')),
+        resultLevel: document.getElementById('result-level'),
+        newBest: document.getElementById('new-best'),
+        bestResult: document.getElementById('best-result'),
+        retryBtn: document.getElementById('retry-btn'),
+        copyBtn: document.getElementById('copy-btn'),
+        copyMsg: document.getElementById('copy-msg')
+      };
+
+      var level = START_LEVEL;
+      var digits = [];       // 出題された数字
+      var answer = [];       // 回答中の数字
+      var canInput = false;  // 回答フェーズだけ true
+      var runId = 0;         // 古いタイマーを無効にするための番号
+      var lastResult = null; // 結果画面のコピー用
+
+      // ---------- ハイスコア（localStorage） ----------
+
+      function loadBest() {
+        try {
+          var v = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+          return isNaN(v) ? 0 : v;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveBest(v) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(v));
+        } catch (e) {
+          // 保存できない環境では、このページを開いている間だけ覚える
+        }
+      }
+
+      function bestText(v) {
+        return v > 0 ? 'ハイスコア：レベル' + v : 'ハイスコア：まだなし';
+      }
+
+      // ---------- 画面切り替え ----------
+
+      function show(name) {
+        Object.keys(screens).forEach(function (k) {
+          screens[k].hidden = k !== name;
+        });
+      }
+
+      // ---------- 数字の表示時間 ----------
+
+      // レベルごとの1つあたりの時間（表示＋空白）
+      function intervalFor(lv) {
+        if (lv >= 9) return 600;
+        if (lv >= 6) return 750;
+        return 900;
+      }
+
+      function randomDigits(n) {
+        var out = [];
+        for (var i = 0; i < n; i++) out.push(Math.floor(Math.random() * 10));
+        return out;
+      }
+
+      // ---------- ゲームの流れ ----------
+
+      function startLevel(lv) {
+        var run = ++runId;
+        level = lv;
+        digits = randomDigits(lv);
+        answer = [];
+        canInput = false;
+
+        el.levelLabel.textContent = 'レベル' + lv;
+        el.digitCount.textContent = lv + '桁';
+        el.progress.textContent = '';
+        el.digit.textContent = '';
+        el.message.textContent = '';
+        el.message.className = 'message';
+        el.reveal.hidden = true;
+        el.reveal.textContent = '';
+        renderSlots();
+        setKeysEnabled(false);
+
+        el.message.textContent = 'よく見て覚えよう';
+        setTimeout(function () {
+          if (run !== runId) return;
+          el.message.textContent = '';
+          playShow(run);
+        }, 1000);
+      }
+
+      // 数字を1つずつ表示する
+      function playShow(run) {
+        var interval = intervalFor(level);
+        var showMs = Math.round(interval * 0.7); // 表示時間
+        var gapMs = interval - showMs;           // 空白時間
+        var i = 0;
+
+        function step() {
+          if (run !== runId) return;
+          if (i >= digits.length) {
+            el.progress.textContent = '';
+            el.digit.textContent = '';
+            enterAnswer(run);
+            return;
+          }
+          el.progress.textContent = (i + 1) + ' / ' + digits.length;
+          el.digit.textContent = String(digits[i]);
+          setTimeout(function () {
+            if (run !== runId) return;
+            el.digit.textContent = '';
+            i++;
+            setTimeout(step, gapMs);
+          }, showMs);
+        }
+        step();
+      }
+
+      function enterAnswer(run) {
+        if (run !== runId) return;
+        canInput = true;
+        el.message.textContent = '順番どおりにタップ';
+        el.undoBtn.disabled = false;
+        renderSlots();
+        setKeysEnabled(true);
+      }
+
+      function setKeysEnabled(on) {
+        el.keys.forEach(function (k) { k.disabled = !on; });
+        el.undoBtn.disabled = !on || answer.length === 0;
+      }
+
+      function renderSlots() {
+        el.slots.textContent = '';
+        for (var i = 0; i < level; i++) {
+          var s = document.createElement('div');
+          s.className = i < answer.length ? 'slot' : 'slot empty';
+          s.textContent = i < answer.length ? String(answer[i]) : '';
+          el.slots.appendChild(s);
+        }
+      }
+
+      function press(d) {
+        if (!canInput) return;
+        answer.push(d);
+        renderSlots();
+        el.undoBtn.disabled = answer.length === 0;
+        if (answer.length === level) {
+          canInput = false;
+          setKeysEnabled(false);
+          judge();
+        }
+      }
+
+      function undo() {
+        if (!canInput || answer.length === 0) return;
+        answer.pop();
+        renderSlots();
+        el.undoBtn.disabled = answer.length === 0;
+      }
+
+      function judge() {
+        var run = runId;
+        var ok = answer.every(function (v, i) { return v === digits[i]; });
+
+        if (ok) {
+          el.message.className = 'message ok';
+          el.message.textContent = '正解！';
+          setTimeout(function () {
+            if (run !== runId) return;
+            startLevel(level + 1);
+          }, 1000);
+          return;
+        }
+        gameOver();
+      }
+
+      function gameOver() {
+        var lv = level;
+        el.message.className = 'message';
+        el.message.textContent = 'ざんねん…';
+
+        // 正解の並びと、自分の回答を比べて表示
+        el.slots.textContent = '';
+        for (var i = 0; i < level; i++) {
+          var s = document.createElement('div');
+          var mine = i < answer.length ? answer[i] : null;
+          var right = mine !== null && mine === digits[i];
+          s.className = 'slot ' + (right ? 'right' : 'wrong');
+          s.textContent = mine !== null ? String(mine) : '－';
+          el.slots.appendChild(s);
+        }
+
+        el.reveal.hidden = false;
+        el.reveal.textContent = '';
+        el.reveal.appendChild(revealRow('正解', digits));
+        el.reveal.appendChild(document.createElement('br'));
+        el.reveal.appendChild(revealRow('あなた', answer));
+
+        // 結果画面へ（少し見せてから移動）
+        var run = ++runId;
+        setKeysEnabled(false);
+        setTimeout(function () {
+          if (run !== runId) return;
+          showResult(lv);
+        }, 2600);
+      }
+
+      function revealRow(label, list) {
+        var span = document.createElement('span');
+        var l = document.createElement('span');
+        l.className = 'label';
+        l.textContent = label + '：';
+        span.appendChild(l);
+        span.appendChild(document.createTextNode(list.join(' ') || '（なし）'));
+        return span;
+      }
+
+      function showResult(lv) {
+        var best = loadBest();
+        var isNew = lv > best;
+        if (isNew) {
+          best = lv;
+          saveBest(best);
+        }
+        lastResult = lv;
+
+        el.resultLevel.textContent = String(lv);
+        el.newBest.textContent = isNew ? 'ハイスコア更新！' : '';
+        el.bestResult.textContent = bestText(best);
+        el.copyMsg.textContent = '';
+        el.copyMsg.classList.remove('error');
+        show('result');
+      }
+
+      // ---------- 結果のコピー ----------
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // ---------- イベント ----------
+
+      function startGame() {
+        show('game');
+        startLevel(START_LEVEL);
+      }
+
+      el.startBtn.addEventListener('click', startGame);
+      el.retryBtn.addEventListener('click', startGame);
+
+      el.keys.forEach(function (k) {
+        k.addEventListener('click', function () {
+          press(parseInt(k.getAttribute('data-d'), 10));
+        });
+      });
+
+      el.undoBtn.addEventListener('click', undo);
+
+      el.copyBtn.addEventListener('click', function () {
+        var text = '数字おぼえでレベル' + lastResult + 'まで行けた！ ' + HUB_URL;
+        copyText(text).then(function (ok) {
+          el.copyMsg.classList.toggle('error', !ok);
+          el.copyMsg.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+        });
+      });
+
+      // PCでのキーボード操作（0〜9・Backspace）
+      document.addEventListener('keydown', function (e) {
+        if (screens.game.hidden || !canInput) return;
+        if (/^[0-9]$/.test(e.key)) {
+          press(parseInt(e.key, 10));
+        } else if (e.key === 'Backspace') {
+          undo();
+        }
+      });
+
+      // 起動時のハイスコア表示
+      el.bestStart.textContent = bestText(loadBest());
+      show('start');
+    })();
+  </script>
+</body>
+</html>
