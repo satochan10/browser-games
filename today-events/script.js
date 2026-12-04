@@ -19,6 +19,8 @@
   var todayKey = ymd(new Date());
   var requestSeq = 0;      // 古い通信の結果を捨てるための番号
   var post = null;         // 投稿文ダイアログで開いている項目
+  var lists = [];          // 「もっと見る」付きの一覧（閉じて戻る用）
+  var floatTarget = null;  // 「閉じて上に戻る」ボタンの対象
 
   var el = {
     prev: document.getElementById('prev-btn'),
@@ -257,6 +259,7 @@
 
   function renderSections(day, data) {
     el.sections.textContent = '';
+    lists = [];
 
     CATEGORIES.forEach(function (cat) {
       var items = data[cat.key] || [];
@@ -313,6 +316,12 @@
           card.scrollIntoView({ block: 'start' });
         });
         card.insertBefore(topClose, list);
+        lists.push({
+          card: card,
+          topClose: topClose,
+          isExpanded: function () { return expanded; },
+          collapse: function () { setExpanded(false); }
+        });
 
         more = document.createElement('button');
         more.type = 'button';
@@ -326,6 +335,35 @@
       el.sections.appendChild(card);
     });
   }
+
+  // ---------- 閉じて上に戻るボタン ----------
+
+  var floatBtn = document.getElementById('float-back');
+  var scrollTicking = false;
+
+  function updateFloatBack() {
+    scrollTicking = false;
+    floatTarget = null;
+    lists.forEach(function (l) {
+      // 展開中で、一覧の上端（閉じるボタン）が画面の上に出ているもの
+      if (l.isExpanded() && l.topClose.getBoundingClientRect().bottom < 0) floatTarget = l;
+    });
+    floatBtn.hidden = !floatTarget;
+  }
+
+  window.addEventListener('scroll', function () {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(updateFloatBack);
+  }, { passive: true });
+
+  floatBtn.addEventListener('click', function () {
+    var target = floatTarget;
+    if (!target) return;
+    target.collapse();
+    target.card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    updateFloatBack();
+  });
 
   // ---------- 読み込みと画面更新 ----------
 
@@ -355,6 +393,7 @@
       }
       setStatus(null);
       renderSections(day, data);
+      updateFloatBack();
     }).catch(function (err) {
       if (seq !== requestSeq) return;
       setStatus('error', errorMessage(err));
