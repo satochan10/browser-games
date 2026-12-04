@@ -682,6 +682,8 @@
         setKeysEnabled(false);
         el.message.className = 'message';
         el.message.textContent = '';
+        el.digit.textContent = '';
+        el.progress.textContent = '';
         el.reveal.hidden = true;
         el.bestStart.textContent = bestText(loadBest());
         show('start');
