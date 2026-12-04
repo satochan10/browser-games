@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ポモドーロ</title>
+  <style>
+    :root {
+      --ink: #26323f;
+      --focus: #ffffff;
+      --rest: #bff5cf;
+      --accent: #ffb020;
+      --accent-dark: #e8900a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--focus);
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "M PLUS Rounded 1c", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+      background: linear-gradient(160deg, #3b4a57 0%, #1d2630 100%);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* 背景画像（同梱の画像だけを使う） */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 22, 28, 0.55);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .top {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 64px;
+    }
+
+    .phase {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+
+    .session {
+      font-size: 15px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* 残り時間：画面幅いっぱいに近い大きさ */
+    .time {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25vw;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .app.rest .phase,
+    .app.rest .time {
+      color: var(--rest);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn {
+      min-height: 64px;
+      min-width: 120px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #ffe066 0%, var(--accent) 100%);
+      box-shadow: 0 5px 0 var(--accent-dark);
+      color: var(--ink);
+    }
+
+    .btn.primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 5px 0 #c9c2ad;
+      color: var(--ink);
+    }
+
+    .btn.ghost:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c9c2ad;
+    }
+
+    .settings-btn {
+      margin-top: 14px;
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.2);
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 設定パネル（下からのシート） */
+    .sheet-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: rgba(10, 12, 16, 0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet {
+      width: min(100vw, 560px);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .sheet h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .sheet section {
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 2px solid #e5dcc2;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: #fff1c2;
+      font-weight: 900;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row input[type="range"] {
+      flex: 1;
+      height: 44px;
+    }
+
+    select {
+      min-height: 44px;
+      padding: 6px 12px;
+      border: 2px solid #e5dcc2;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px; /* iPhoneで拡大されない大きさ */
+      font-weight: 700;
+    }
+
+    .sheet .done {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 6px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe066 0%, var(--accent) 100%);
+      box-shadow: 0 5px 0 var(--accent-dark);
+      color: var(--ink);
+      font: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .note {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #5b6470;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="bg" class="bg"></div>
+
+  <main id="app" class="app">
+    <div class="top">
+      <p id="phase" class="phase">集中</p>
+      <p id="session" class="session">1セット目</p>
+    </div>
+
+    <div id="time" class="time" aria-live="off">25:00</div>
+
+    <div class="controls">
+      <button id="toggle-btn" class="btn primary" type="button">スタート</button>
+      <button id="reset-btn" class="btn ghost" type="button">リセット</button>
+    </div>
+
+    <button id="settings-btn" class="settings-btn" type="button">設定</button>
+  </main>
+
+  <!-- 設定パネル -->
+  <div id="sheet-wrap" class="sheet-wrap" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="設定">
+      <section>
+        <h2>背景</h2>
+        <div id="bg-options" class="options"></div>
+      </section>
+
+      <section>
+        <h2>環境音</h2>
+        <div id="sound-options" class="options"></div>
+        <div class="row" style="margin-top:10px">
+          <span style="font-weight:900;font-size:15px;white-space:nowrap">音量</span>
+          <input id="volume" type="range" min="0" max="100" step="5" aria-label="音量">
+        </div>
+        <p class="note">環境音は、スタートを押したときから流れます。</p>
+      </section>
+
+      <section>
+        <h2>時間</h2>
+        <div class="row" style="justify-content:space-between">
+          <label for="focus-min" style="font-weight:900;font-size:15px">集中</label>
+          <select id="focus-min">
+            <option value="15">15分</option>
+            <option value="25">25分</option>
+            <option value="50">50分</option>
+          </select>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:10px">
+          <label for="rest-min" style="font-weight:900;font-size:15px">休憩</label>
+          <select id="rest-min">
+            <option value="5">5分</option>
+            <option value="10">10分</option>
+          </select>
+        </div>
+        <p class="note">時間を変えると、タイマーはリセットされます（動作中は次のフェーズから）。</p>
+      </section>
+
+      <button id="sheet-close" class="done" type="button">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var BG_FILES = { cafe: 'bg-cafe.webp', rain: 'bg-rain.webp', forest: 'bg-forest.webp', night: 'bg-night.webp', none: '' };
+      var BG_LABELS = { cafe: 'カフェ', rain: '雨の窓辺', forest: '森', night: '夜のデスク', none: 'なし' };
+      var SOUND_LABELS = { rain: '雨音', cafe: 'カフェ', white: 'ホワイトノイズ', off: '無音' };
+      var DEFAULTS = { bg: 'cafe', sound: 'off', volume: 50, focus: 25, rest: 5 };
+      var STORE_KEY = 'pomodoro-settings';
+
+      var settings = loadSettings();
+      var phase = 'focus';   // 'focus' か 'rest'
+      var session = 1;       // 何セット目か
+      var running = false;
+      var started = false;   // 一度でも開始したか（ボタンの表示用）
+      var endAt = 0;         // 動作中：終了時刻（ミリ秒）
+      var leftMs = settings.focus * 60000; // 停止中：残り時間
+
+      var el = {
+        bg: document.getElementById('bg'),
+        app: document.getElementById('app'),
+        phase: document.getElementById('phase'),
+        session: document.getElementById('session'),
+        time: document.getElementById('time'),
+        toggle: document.getElementById('toggle-btn'),
+        reset: document.getElementById('reset-btn'),
+        settingsBtn: document.getElementById('settings-btn'),
+        sheet: document.getElementById('sheet-wrap'),
+        sheetClose: document.getElementById('sheet-close'),
+        bgOptions: document.getElementById('bg-options'),
+        soundOptions: document.getElementById('sound-options'),
+        volume: document.getElementById('volume'),
+        focusMin: document.getElementById('focus-min'),
+        restMin: document.getElementById('rest-min')
+      };
+
+      // ---------- 設定の保存と読み込み ----------
+
+      function loadSettings() {
+        var s = {};
+        try {
+          s = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+        } catch (e) {
+          s = {};
+        }
+        var out = {};
+        Object.keys(DEFAULTS).forEach(function (k) {
+          out[k] = s[k] !== undefined ? s[k] : DEFAULTS[k];
+        });
+        if (!BG_FILES.hasOwnProperty(out.bg)) out.bg = DEFAULTS.bg;
+        if (!SOUND_LABELS.hasOwnProperty(out.sound)) out.sound = DEFAULTS.sound;
+        if ([15, 25, 50].indexOf(Number(out.focus)) < 0) out.focus = DEFAULTS.focus;
+        if ([5, 10].indexOf(Number(out.rest)) < 0) out.rest = DEFAULTS.rest;
+        out.volume = Math.min(100, Math.max(0, Number(out.volume) || 0));
+        return out;
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(settings));
+        } catch (e) {
+          // 保存できない環境では、このページを開いている間だけ覚える
+        }
+      }
+
+      // ---------- 時間の計算 ----------
+
+      function durationOf(p) {
+        return (p === 'focus' ? settings.focus : settings.rest) * 60000;
+      }
+
+      function format(ms) {
+        var sec = Math.ceil(ms / 1000);
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function remaining() {
+        return running ? Math.max(0, endAt - Date.now()) : leftMs;
+      }
+
+      // ---------- 画面の描画 ----------
+
+      function render() {
+        var left = remaining();
+        var text = format(left);
+        var isRest = phase === 'rest';
+
+        el.time.textContent = text;
+        el.phase.textContent = isRest ? '休憩' : '集中';
+        el.session.textContent = isRest ? session + 'セット目の休憩' : session + 'セット目';
+        el.app.classList.toggle('rest', isRest);
+
+        el.toggle.textContent = running ? '一時停止' : (started ? '再開' : 'スタート');
+
+        document.title = text + ' - ポモドーロ';
+      }
+
+      // ---------- タイマーの進行（終了時刻との差で計算する） ----------
+
+      function tick() {
+        if (!running) return;
+        var left = endAt - Date.now();
+        var switched = false;
+        while (left <= 0) {
+          // 終了時刻を次のフェーズの終わりへずらす（取りこぼしを残さない）
+          if (phase === 'focus') {
+            phase = 'rest';
+          } else {
+            phase = 'focus';
+            session++;
+          }
+          endAt += durationOf(phase);
+          left = endAt - Date.now();
+          switched = true;
+        }
+        if (switched) bell();
+        render();
+      }
+
+      function start() {
+        ensureAudio();
+        if (running) return;
+        endAt = Date.now() + leftMs;
+        running = true;
+        started = true;
+        startAmbient();
+        tick();
+        render();
+      }
+
+      function pause() {
+        if (!running) return;
+        leftMs = Math.max(0, endAt - Date.now());
+        running = false;
+        stopAmbient();
+        render();
+      }
+
+      function resetTimer() {
+        running = false;
+        stopAmbient();
+        started = false;
+        phase = 'focus';
+        session = 1;
+        leftMs = durationOf('focus');
+        render();
+      }
+
+      // ---------- 音（Web Audio APIで生成。音声ファイルは使わない） ----------
+
+      var audio = null; // { ctx, master, nodes, timer }
+
+      function ensureAudio() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audio) {
+          var ctx = new AC();
+          var master = ctx.createGain();
+          master.gain.value = settings.volume / 100;
+          master.connect(ctx.destination);
+          audio = { ctx: ctx, master: master, nodes: [], timer: null };
+        }
+        if (audio.ctx.state === 'suspended') audio.ctx.resume();
+        return audio.ctx;
+      }
+
+      function noiseBuffer(ctx) {
+        var len = ctx.sampleRate * 2;
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+
+      // 雨の粒音（短いノイズを、ランダムな間隔で鳴らす）
+      function addRainDrops(ctx, dest) {
+        function drop() {
+          var len = Math.floor(ctx.sampleRate * 0.03);
+          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+          var src = ctx.createBufferSource();
+          var hp = ctx.createBiquadFilter();
+          var g = ctx.createGain();
+          src.buffer = buf;
+          hp.type = 'highpass';
+          hp.frequency.value = 2500;
+          g.gain.value = 0.12 + Math.random() * 0.12;
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(dest);
+          src.start();
+          audio.nodes.push(src, hp, g);
+        }
+        return setInterval(function () {
+          drop();
+          if (audio && audio.nodes.length > 400) {
+            audio.nodes.splice(0, audio.nodes.length - 200);
+          }
+        }, 80 + Math.random() * 220);
+      }
+
+      function startAmbient() {
+        stopAmbient();
+        var sound = settings.sound;
+        if (sound === 'off') return;
+        var ctx = ensureAudio();
+        if (!ctx) return;
+
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuffer(ctx);
+        src.loop = true;
+        var out = ctx.createGain();
+        var filter = ctx.createBiquadFilter();
+        src.connect(filter);
+        filter.connect(out);
+        out.connect(audio.master);
+        audio.nodes.push(src, filter, out);
+
+        if (sound === 'rain') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 1200;
+          filter.Q.value = 0.6;
+          out.gain.value = 0.5;
+          audio.timer = addRainDrops(ctx, audio.master);
+        } else if (sound === 'cafe') {
+          // 低めのざわめき：ゆっくり揺らぐ
+          filter.type = 'lowpass';
+          filter.frequency.value = 500;
+          out.gain.value = 0.35;
+          var lfo = ctx.createOscillator();
+          var lfoGain = ctx.createGain();
+          lfo.frequency.value = 0.15;
+          lfoGain.gain.value = 0.08;
+          lfo.connect(lfoGain);
+          lfoGain.connect(out.gain);
+          lfo.start();
+          audio.nodes.push(lfo, lfoGain);
+        } else if (sound === 'white') {
+          filter.type = 'allpass';
+          out.gain.value = 0.25;
+        }
+        src.start();
+      }
+
+      function stopAmbient() {
+        if (!audio) return;
+        if (audio.timer) {
+          clearInterval(audio.timer);
+          audio.timer = null;
+        }
+        audio.nodes.forEach(function (n) {
+          try { if (n.stop) n.stop(); } catch (e) { /* 停止済み */ }
+          try { n.disconnect(); } catch (e) { /* 切断済み */ }
+        });
+        audio.nodes = [];
+      }
+
+      // フェーズ切り替えのベル（短い音を2回）
+      function bell() {
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        [0, 0.35].forEach(function (delay) {
+          var t = ctx.currentTime + delay;
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = 880;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(t);
+          o.stop(t + 0.65);
+        });
+      }
+
+      // ---------- 背景 ----------
+
+      // 「なし」のときは、ページ全体のグラデーションだけを見せる
+      function applyBackground() {
+        var file = BG_FILES[settings.bg];
+        el.bg.style.backgroundImage = file ? 'url("' + file + '")' : 'none';
+      }
+
+      // ---------- 設定パネル ----------
+
+      function buildOptions(container, map, current, onPick) {
+        container.textContent = '';
+        Object.keys(map).forEach(function (key) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = map[key];
+          b.setAttribute('aria-pressed', String(key === current));
+          b.addEventListener('click', function () { onPick(key); });
+          container.appendChild(b);
+        });
+      }
+
+      function renderSettingsPanel() {
+        buildOptions(el.bgOptions, BG_LABELS, settings.bg, function (key) {
+          settings.bg = key;
+          saveSettings();
+          applyBackground();
+          renderSettingsPanel();
+        });
+        buildOptions(el.soundOptions, SOUND_LABELS, settings.sound, function (key) {
+          settings.sound = key;
+          saveSettings();
+          if (running) startAmbient();
+          renderSettingsPanel();
+        });
+        el.volume.value = String(settings.volume);
+        el.focusMin.value = String(settings.focus);
+        el.restMin.value = String(settings.rest);
+      }
+
+      el.volume.addEventListener('input', function () {
+        settings.volume = Number(el.volume.value);
+        saveSettings();
+        if (audio) audio.master.gain.value = settings.volume / 100;
+      });
+
+      el.focusMin.addEventListener('change', function () {
+        settings.focus = Number(el.focusMin.value);
+        saveSettings();
+        if (!running) resetTimer();
+      });
+
+      el.restMin.addEventListener('change', function () {
+        settings.rest = Number(el.restMin.value);
+        saveSettings();
+        if (!running) resetTimer();
+      });
+
+      el.settingsBtn.addEventListener('click', function () {
+        renderSettingsPanel();
+        el.sheet.hidden = false;
+      });
+      el.sheetClose.addEventListener('click', function () { el.sheet.hidden = true; });
+      el.sheet.addEventListener('click', function (e) {
+        if (e.target === el.sheet) el.sheet.hidden = true;
+      });
+
+      // ---------- ボタン ----------
+
+      el.toggle.addEventListener('click', function () {
+        if (running) pause(); else start();
+      });
+      el.reset.addEventListener('click', resetTimer);
+
+      // 戻ってきたときにすぐ正しい時間にする（スリープ・他アプリからの復帰）
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) tick();
+      });
+
+      setInterval(tick, 250);
+
+      applyBackground();
+      render();
+    })();
+  </script>
+</body>
+</html>
